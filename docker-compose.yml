@@ -1,0 +1,21 @@
+services:
+  backend:
+    build: ./backend
+    container_name: todo-backend
+    environment:
+      DATABASE_URL: "file:/app/data/dev.db"
+    volumes:
+      - todo_database:/app/data
+    networks: [todo-network]
+    ports: ["5000:5000"]
+  frontend:
+    build: ./frontend
+    container_name: todo-frontend
+    depends_on: [backend]
+    networks: [todo-network]
+    ports: ["8081:80"]
+networks:
+  todo-network:
+    driver: bridge
+volumes:
+  todo_database:
