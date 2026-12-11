@@ -1,10 +1,10 @@
 # Dockerized Full-Stack To-Do List
 
-A task manager built with React, Flask, Prisma Client Python and SQLite. The frontend and backend run in separate Docker containers connected through a Docker Compose bridge network.
+A task manager built with React, Flask, Prisma Client Python and PostgreSQL. The frontend, backend and database run in separate Docker containers connected through a Docker Compose bridge network.
 
 ## Architecture
 
-Browser -> React frontend (Nginx, port 8080) -> `/api` reverse proxy -> Flask backend (port 5000) -> Prisma Client Python -> SQLite (persistent Docker volume).
+Browser -> React frontend (Nginx, port 8081) -> `/api` reverse proxy -> Flask backend (port 5000) -> Prisma Client Python -> PostgreSQL (persistent Docker volume).
 
 ## Run
 
@@ -16,7 +16,7 @@ From this folder:
 docker compose up --build
 ```
 
-Open http://localhost:8080. Backend health check: http://localhost:5000/api/health.
+Open http://localhost:8081. Backend health check: http://localhost:5000/api/health.
 
 Stop containers: `docker compose down`.
 

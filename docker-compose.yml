@@ -1,21 +1,54 @@
 services:
+  database:
+    image: postgres:16-alpine
+    container_name: todo-database
+    environment:
+      POSTGRES_DB: todo_db
+      POSTGRES_USER: todo_user
+      POSTGRES_PASSWORD: todo_password
+    volumes:
+      - todo_pg_data:/var/lib/postgresql/data
+    networks: [todo-network]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U todo_user -d todo_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   backend:
     build: ./backend
     container_name: todo-backend
     environment:
-      DATABASE_URL: "file:/app/data/dev.db"
-    volumes:
-      - todo_database:/app/data
+      DATABASE_URL: "postgresql://todo_user:todo_password@database:5432/todo_db"
+    depends_on:
+      database:
+        condition: service_healthy
     networks: [todo-network]
     ports: ["5000:5000"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   frontend:
     build: ./frontend
     container_name: todo-frontend
-    depends_on: [backend]
+    depends_on:
+      backend:
+        condition: service_healthy
     networks: [todo-network]
     ports: ["8081:80"]
+
 networks:
   todo-network:
     driver: bridge
+
 volumes:
-  todo_database:
+  todo_pg_data:

@@ -1,9 +1,10 @@
+
 generator client {
   provider = "prisma-client-py"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
